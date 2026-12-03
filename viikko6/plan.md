@@ -1,0 +1,4 @@
+Agentin ensimmäinen suunnitelma oli melko hyvä ja se kysyi itse tarkentavan kysymyksen sulkeiden käytöstä. Kerroin agentille, että sulkeita ei tarvita. Suunnitelma oli hyvin jäsennelty agentti jakoi sen itse viiteen vaiheeseen.
+Agentti noudatti suunnitelmaa ja teki vaiheista commitit, mitkä pyysin.
+Agentin koodi on ymmärrettävää olisin ehkä itse päätynyt yksinkertaisempaan toteutukseen. Mutta agentin koodi ottaa huomioon kaikki mahdolliset virhetilanteet syötteessä, joka olisi varmaan itseltä jäänyt toteuttamatta.
+Opin promptaamaan paremmin. Olen aiemminkin koodannut agentin kanssa samaan tyylin ensin suunnittelemalla ja sitten toteuttamalla.
