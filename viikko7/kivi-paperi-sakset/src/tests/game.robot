@@ -26,6 +26,41 @@ Two Players Can Finish A Round And See The Score
     Get Text    css=.history-row    contains    Sakset · Paperi
     Get Text    css=.round-result    ==    Pelaaja 1 voitti
 
+Game Ends Only After A Three-Win Lead Of Two
+    Start Game    a
+    Player 1 Wins A Round
+    Player 2 Wins A Round
+    Player 1 Wins A Round
+    Player 2 Wins A Round
+    Player 1 Wins A Round
+    Get Text    css=.score-player:first-child strong    ==    3
+    Get Text    css=.score-player.opponent strong    ==    2
+    Get Text    css=#game-title    ==    Valitse siirtosi
+    Get Element Count    css=.game-result    ==    0
+
+    Player 2 Wins A Round
+    Player 1 Wins A Round
+    Get Text    css=.score-player:first-child strong    ==    4
+    Get Text    css=.score-player.opponent strong    ==    3
+    Get Text    css=#game-title    ==    Valitse siirtosi
+
+    Player 1 Wins A Round
+    Get Text    css=.score-player:first-child strong    ==    5
+    Get Text    css=.score-player.opponent strong    ==    3
+    Get Text    css=#game-title    ==    Peli päättyi
+    Get Text    css=.game-result    ==    Pelaaja 1 voitti pelin!
+
+Three Wins And A Two-Point Lead Can End The Game At Three
+    Start Game    a
+    Player 1 Wins A Round
+    Player 2 Wins A Round
+    Player 1 Wins A Round
+    Player 1 Wins A Round
+    Get Text    css=.score-player:first-child strong    ==    3
+    Get Text    css=.score-player.opponent strong    ==    1
+    Get Text    css=#game-title    ==    Peli päättyi
+    Get Text    css=.game-result    ==    Pelaaja 1 voitti pelin!
+
 Switching Game Returns To Game Selection
     Start Game    b
     Get Text    css=.game-header    contains    Tekoäly

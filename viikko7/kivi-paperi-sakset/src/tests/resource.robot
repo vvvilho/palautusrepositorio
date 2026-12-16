@@ -21,6 +21,14 @@ Choose Move
     Click    css=label.move-choice:has(input[value="${move}"])
     Click    css=.round-form button[type="submit"]
 
+Player 1 Wins A Round
+    Choose Move    s
+    Choose Move    p
+
+Player 2 Wins A Round
+    Choose Move    p
+    Choose Move    s
+
 Reset Game And Open Home Page
     Go To    ${SERVER}
     ${game_is_open}=    Get Element Count    css=.game-panel
