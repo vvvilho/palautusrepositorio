@@ -38,6 +38,16 @@
             </label>
             {% endfor %}
           </div>
+          <div class="name-fields">
+            <label class="name-field">
+              <span>Oma nimesi</span>
+              <input type="text" name="pelaaja_1" maxlength="24" placeholder="Esim. Alex" autocomplete="name">
+            </label>
+            <label class="name-field second-player-name">
+              <span>Vastustajan nimi</span>
+              <input type="text" name="pelaaja_2" maxlength="24" placeholder="Esim. Sam">
+            </label>
+          </div>
           <button class="primary-button" type="submit">Aloita peli <span>→</span></button>
         </form>
       </section>
@@ -49,27 +59,27 @@
         </div>
 
         <div class="scoreboard" aria-label="Pelitilanne">
-          <div class="score-player"><span class="score-label">{% if peli.muoto == 'a' %}PELAAJA 1{% else %}SINÄ{% endif %}</span><strong>{{ peli.tuomari.ekan_pisteet }}</strong></div>
+          <div class="score-player"><span class="score-label">{{ peli.pelaaja_1 }}</span><strong>{{ peli.tuomari.ekan_pisteet }}</strong></div>
           <span class="score-separator">:</span>
-          <div class="score-player opponent"><span class="score-label">{% if peli.muoto == 'a' %}PELAAJA 2{% else %}TEKOÄLY{% endif %}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
-          <div class="draw-score">TASAPELIT <b>{{ peli.tuomari.tasapelit }}</b></div>
+          <div class="score-player opponent"><span class="score-label">{{ peli.pelaaja_2 }}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
+          <div class="draw-score"><span>Tasapelit</span><b>{{ peli.tuomari.tasapelit }}</b></div>
         </div>
 
         {% if peli.paattynyt %}
-        <p class="turn-notice">{% if peli.tuomari.ekan_pisteet >= peli.tuomari.VOITTO_RAJA %}{% if peli.muoto == 'a' %}Pelaaja 1 voitti pelin viidellä voitolla!{% else %}Sinä voitit pelin viidellä voitolla!{% endif %}{% elif peli.muoto == 'a' %}Pelaaja 2 voitti pelin viidellä voitolla!{% else %}Tekoäly voitti pelin viidellä voitolla!{% endif %}</p>
+        <p class="turn-notice game-result">{% if peli.tuomari.ekan_pisteet >= peli.tuomari.VOITTO_RAJA %}{{ peli.pelaaja_1 }} voitti pelin!{% else %}{{ peli.pelaaja_2 }} voitti pelin!{% endif %}</p>
         {% else %}
         {% if virhe %}<p class="error-message" role="alert">{{ virhe }}</p>{% endif %}
-        <p class="turn-notice">{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Siirto tallennettu. Anna laite toiselle pelaajalle.{% elif peli.muoto == 'a' %}Pelaaja 1 – valitse siirto ja anna laite sitten toiselle pelaajalle.{% else %}Valitse siirtosi{% endif %}</p>
+        <p class="turn-notice">{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Siirto tallennettu. Anna laite pelaajalle {{ peli.pelaaja_2 }}.{% elif peli.muoto == 'a' %}{{ peli.pelaaja_1 }}, valitse siirtosi.{% else %}{{ peli.pelaaja_1 }}, valitse siirtosi.{% endif %}</p>
         <form action="{{ url_for('pelaa_kierros') }}" method="post" class="round-form">
           <fieldset>
-            <legend>{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Pelaaja 2{% elif peli.muoto == 'a' %}Pelaaja 1{% else %}Sinun siirtosi{% endif %}</legend>
+            <legend>{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}{{ peli.pelaaja_2 }}{% elif peli.muoto == 'a' %}{{ peli.pelaaja_1 }}{% else %}{{ peli.pelaaja_1 }}{% endif %} – valitse siirtosi</legend>
             <div class="move-buttons">
               {% for tunnus, nimi in [('k', 'Kivi'), ('p', 'Paperi'), ('s', 'Sakset')] %}
               <label class="move-choice"><input type="radio" name="siirto" value="{{ tunnus }}" required><span class="move-button"><span class="move-emoji" aria-hidden="true">{% if tunnus == 'k' %}✊{% elif tunnus == 'p' %}✋{% else %}✌️{% endif %}</span><span>{{ nimi }}</span></span></label>
               {% endfor %}
             </div>
           </fieldset>
-          <button class="primary-button" type="submit">{% if peli.muoto == 'a' and not peli.pelaajan_1_siirto %}Tallenna pelaajan 1 siirto{% elif peli.muoto == 'a' %}Näytä kierroksen tulos{% else %}Pelaa kierros{% endif %} <span>→</span></button>
+          <button class="primary-button" type="submit">{% if peli.muoto == 'a' and not peli.pelaajan_1_siirto %}Tallenna siirto ja anna laite{% elif peli.muoto == 'a' %}Näytä kierroksen tulos{% else %}Pelaa kierros{% endif %} <span>→</span></button>
         </form>
         {% endif %}
 
@@ -79,7 +89,7 @@
           <li class="history-row">
             <span class="round-number">#{{ peli.kierrokset|length - loop.index0 }}</span>
             <span class="round-moves">{{ kierros.player_label }} · {{ kierros.opponent_label }}</span>
-            <span class="round-result{% if kierros.result == 'Tasapeli' %} draw{% elif peli.muoto != 'a' and kierros.result == 'Tekoäly voitti' %} loss{% endif %}">{{ kierros.result }}</span>
+            <span class="round-result{% if kierros.winner == 'draw' %} draw{% elif kierros.winner == 'opponent' %} loss{% endif %}">{{ kierros.result }}</span>
           </li>
           {% else %}
           <li class="empty-history">Ensimmäinen kierros odottaa.</li>

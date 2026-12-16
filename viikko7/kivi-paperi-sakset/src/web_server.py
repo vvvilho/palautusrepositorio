@@ -24,8 +24,10 @@ PELIT = {}
 class PeliIstunto:
     """Yhden selaimen pelitila palvelimen muistissa."""
 
-    def __init__(self, muoto):
+    def __init__(self, muoto, pelaaja_1, pelaaja_2):
         self.muoto = muoto
+        self.pelaaja_1 = pelaaja_1
+        self.pelaaja_2 = pelaaja_2
         self.peli = luo_peli(muoto)
         self.tuomari = Tuomari()
         self.kierrokset = []
@@ -67,8 +69,17 @@ def uusi_peli():
             virhe="Valitse tarjolla oleva pelimuoto.",
         ), 400
 
+    pelaaja_1 = request.form.get("pelaaja_1", "").strip()[:24]
+    pelaaja_2 = request.form.get("pelaaja_2", "").strip()[:24]
+    if not pelaaja_1:
+        pelaaja_1 = "Pelaaja 1" if muoto == "a" else "Sinä"
+    if not pelaaja_2:
+        pelaaja_2 = "Pelaaja 2" if muoto == "a" else PELIMUODOT[muoto]
+    if muoto != "a":
+        pelaaja_2 = PELIMUODOT[muoto]
+
     peli_id = uuid4().hex
-    PELIT[peli_id] = PeliIstunto(muoto)
+    PELIT[peli_id] = PeliIstunto(muoto, pelaaja_1, pelaaja_2)
     session["peli_id"] = peli_id
     return redirect(url_for("etusivu"))
 
@@ -110,14 +121,15 @@ def pelaa_kierros():
     if jalkeen[2] > ennen[2]:
         tulos = "Tasapeli"
     elif jalkeen[0] > ennen[0]:
-        tulos = "Pelaaja 1 voitti" if peli.muoto == "a" else "Sinä voitit"
+        tulos = f"{peli.pelaaja_1} voitti"
     else:
-        tulos = "Pelaaja 2 voitti" if peli.muoto == "a" else "Tekoäly voitti"
+        tulos = f"{peli.pelaaja_2} voitti"
 
     peli.kierrokset.append({
         "player_label": SIIRROT[eka],
         "opponent_label": SIIRROT[toka],
         "result": tulos,
+        "winner": "draw" if jalkeen[2] > ennen[2] else "player" if jalkeen[0] > ennen[0] else "opponent",
     })
     if peli.muoto == "c":
         peli.peli._kierroksen_jalkeen(eka, toka)
