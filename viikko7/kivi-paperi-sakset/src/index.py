@@ -19,7 +19,8 @@ def pelaa_komentorivilla():
             break
 
         print(
-            "Peli loppuu kun pelaaja antaa virheellisen siirron eli jonkun muun kuin k, p tai s"
+            "Peli päättyy, kun jompikumpi pelaaja saavuttaa viisi voittoa. "
+            "Virheellinen siirto (muu kuin k, p tai s) lopettaa pelin myös."
         )
         peli.pelaa()
 

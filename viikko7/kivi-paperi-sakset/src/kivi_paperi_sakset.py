@@ -5,7 +5,7 @@ class KiviPaperiSakset:
     def pelaa(self):
         tuomari = Tuomari()
 
-        while True:
+        while not tuomari.peli_paattynyt():
             ekan_siirto = self._ensimmaisen_pelaajan_siirto()
             tokan_siirto = self._toisen_pelaajan_siirto()
             self._nayta_tokan_pelaajan_siirto(tokan_siirto)
@@ -19,6 +19,10 @@ class KiviPaperiSakset:
 
         print("Kiitos!")
         print(tuomari)
+        if tuomari.ekan_pisteet >= tuomari.VOITTO_RAJA:
+            print("Ensimmäinen pelaaja voitti pelin!")
+        elif tuomari.tokan_pisteet >= tuomari.VOITTO_RAJA:
+            print("Toinen pelaaja voitti pelin!")
 
     def _onko_ok_siirto(self, siirto):
         return siirto == "k" or siirto == "p" or siirto == "s"

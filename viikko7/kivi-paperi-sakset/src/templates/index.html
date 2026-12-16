@@ -44,7 +44,7 @@
       {% else %}
       <section class="game-panel" aria-labelledby="game-title">
         <div class="game-header">
-          <div><p class="eyebrow">{{ pelimuodot[peli.muoto] }}</p><h2 id="game-title">Valitse siirtosi</h2></div>
+          <div><p class="eyebrow">{{ pelimuodot[peli.muoto] }}</p><h2 id="game-title">{% if peli.paattynyt %}Peli päättyi{% else %}Valitse siirtosi{% endif %}</h2></div>
           <form action="{{ url_for('lopeta_peli') }}" method="post"><button class="text-button" type="submit">Vaihda peli <span>↗</span></button></form>
         </div>
 
@@ -55,6 +55,9 @@
           <div class="draw-score">TASAPELIT <b>{{ peli.tuomari.tasapelit }}</b></div>
         </div>
 
+        {% if peli.paattynyt %}
+        <p class="turn-notice">{% if peli.tuomari.ekan_pisteet >= peli.tuomari.VOITTO_RAJA %}{% if peli.muoto == 'a' %}Pelaaja 1 voitti pelin viidellä voitolla!{% else %}Sinä voitit pelin viidellä voitolla!{% endif %}{% elif peli.muoto == 'a' %}Pelaaja 2 voitti pelin viidellä voitolla!{% else %}Tekoäly voitti pelin viidellä voitolla!{% endif %}</p>
+        {% else %}
         {% if virhe %}<p class="error-message" role="alert">{{ virhe }}</p>{% endif %}
         <p class="turn-notice">{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Siirto tallennettu. Anna laite toiselle pelaajalle.{% elif peli.muoto == 'a' %}Pelaaja 1 – valitse siirto ja anna laite sitten toiselle pelaajalle.{% else %}Valitse siirtosi{% endif %}</p>
         <form action="{{ url_for('pelaa_kierros') }}" method="post" class="round-form">
@@ -68,6 +71,7 @@
           </fieldset>
           <button class="primary-button" type="submit">{% if peli.muoto == 'a' and not peli.pelaajan_1_siirto %}Tallenna pelaajan 1 siirto{% elif peli.muoto == 'a' %}Näytä kierroksen tulos{% else %}Pelaa kierros{% endif %} <span>→</span></button>
         </form>
+        {% endif %}
 
         <div class="history-heading"><span>KIERROKSET</span><span>{{ peli.kierrokset|length }}</span></div>
         <ol class="history-list">

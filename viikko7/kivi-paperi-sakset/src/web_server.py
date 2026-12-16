@@ -31,6 +31,10 @@ class PeliIstunto:
         self.kierrokset = []
         self.pelaajan_1_siirto = None
 
+    @property
+    def paattynyt(self):
+        return self.tuomari.peli_paattynyt()
+
 
 def nykyinen_peli():
     peli_id = session.get("peli_id")
@@ -73,6 +77,8 @@ def uusi_peli():
 def pelaa_kierros():
     peli = nykyinen_peli()
     if peli is None:
+        return redirect(url_for("etusivu"))
+    if peli.paattynyt:
         return redirect(url_for("etusivu"))
 
     siirto = request.form.get("siirto")
