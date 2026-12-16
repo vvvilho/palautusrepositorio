@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101b2d">
+    <title>Kivi · Paperi · Sakset</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="{{ url_for('etusivu') }}" aria-label="Kivi, paperi ja sakset – etusivu">
+        </a>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">NOPEA KLASSIKKO</p>
+        <h1>Kivi. Paperi.<br><span>Sakset.</span></h1>
+        <p class="intro-copy">Kolme merkkiä, yksi voittaja. Valitse vastustajasi ja katsotaan, miten käy.</p>
+      </section>
+
+      {% if not peli %}
+      <section class="setup-panel" aria-labelledby="setup-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">ENSIN</p><h2 id="setup-title">Valitse pelimuoto</h2></div>
+          <span class="step-number">01 <i>/ 02</i></span>
+        </div>
+        {% if virhe %}<p class="error-message" role="alert">{{ virhe }}</p>{% endif %}
+        <form action="{{ url_for('uusi_peli') }}" method="post">
+          <div class="mode-list">
+            {% for tunnus, nimi in pelimuodot.items() %}
+            <label class="mode-card">
+              <input type="radio" name="muoto" value="{{ tunnus }}" required {% if loop.first %}checked{% endif %}>
+              <span class="mode-icon" aria-hidden="true">{% if tunnus == 'a' %}♟{% elif tunnus == 'b' %}◉{% else %}✳{% endif %}</span>
+              <span class="mode-text"><strong>{{ nimi }}</strong><small>{% if tunnus == 'a' %}Kaksi pelaajaa, sama laite{% elif tunnus == 'b' %}Rauhallinen lämmittely{% else %}Muistaa aiemmat siirtosi{% endif %}</small></span>
+              <span class="mode-arrow" aria-hidden="true">↗</span>
+            </label>
+            {% endfor %}
+          </div>
+          <button class="primary-button" type="submit">Aloita peli <span>→</span></button>
+        </form>
+      </section>
+      {% else %}
+      <section class="game-panel" aria-labelledby="game-title">
+        <div class="game-header">
+          <div><p class="eyebrow">{{ pelimuodot[peli.muoto] }}</p><h2 id="game-title">Valitse siirtosi</h2></div>
+          <form action="{{ url_for('lopeta_peli') }}" method="post"><button class="text-button" type="submit">Vaihda peli <span>↗</span></button></form>
+        </div>
+
+        <div class="scoreboard" aria-label="Pelitilanne">
+          <div class="score-player"><span class="score-label">{% if peli.muoto == 'a' %}PELAAJA 1{% else %}SINÄ{% endif %}</span><strong>{{ peli.tuomari.ekan_pisteet }}</strong></div>
+          <span class="score-separator">:</span>
+          <div class="score-player opponent"><span class="score-label">{% if peli.muoto == 'a' %}PELAAJA 2{% else %}TEKOÄLY{% endif %}</span><strong>{{ peli.tuomari.tokan_pisteet }}</strong></div>
+          <div class="draw-score">TASAPELIT <b>{{ peli.tuomari.tasapelit }}</b></div>
+        </div>
+
+        {% if virhe %}<p class="error-message" role="alert">{{ virhe }}</p>{% endif %}
+        <p class="turn-notice">{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Siirto tallennettu. Anna laite toiselle pelaajalle.{% elif peli.muoto == 'a' %}Pelaaja 1 – valitse siirto ja anna laite sitten toiselle pelaajalle.{% else %}Valitse siirtosi{% endif %}</p>
+        <form action="{{ url_for('pelaa_kierros') }}" method="post" class="round-form">
+          <fieldset>
+            <legend>{% if peli.muoto == 'a' and peli.pelaajan_1_siirto %}Pelaaja 2{% elif peli.muoto == 'a' %}Pelaaja 1{% else %}Sinun siirtosi{% endif %}</legend>
+            <div class="move-buttons">
+              {% for tunnus, nimi in [('k', 'Kivi'), ('p', 'Paperi'), ('s', 'Sakset')] %}
+              <label class="move-choice"><input type="radio" name="siirto" value="{{ tunnus }}" required><span class="move-button"><span class="move-emoji" aria-hidden="true">{% if tunnus == 'k' %}✊{% elif tunnus == 'p' %}✋{% else %}✌️{% endif %}</span><span>{{ nimi }}</span></span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <button class="primary-button" type="submit">{% if peli.muoto == 'a' and not peli.pelaajan_1_siirto %}Tallenna pelaajan 1 siirto{% elif peli.muoto == 'a' %}Näytä kierroksen tulos{% else %}Pelaa kierros{% endif %} <span>→</span></button>
+        </form>
+
+        <div class="history-heading"><span>KIERROKSET</span><span>{{ peli.kierrokset|length }}</span></div>
+        <ol class="history-list">
+          {% for kierros in peli.kierrokset|reverse %}
+          <li class="history-row">
+            <span class="round-number">#{{ peli.kierrokset|length - loop.index0 }}</span>
+            <span class="round-moves">{{ kierros.player_label }} · {{ kierros.opponent_label }}</span>
+            <span class="round-result{% if kierros.result == 'Tasapeli' %} draw{% elif peli.muoto != 'a' and kierros.result == 'Tekoäly voitti' %} loss{% endif %}">{{ kierros.result }}</span>
+          </li>
+          {% else %}
+          <li class="empty-history">Ensimmäinen kierros odottaa.</li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
